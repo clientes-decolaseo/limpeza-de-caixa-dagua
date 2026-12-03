@@ -32,6 +32,11 @@ const pageTitle = [...brandedTitle].length <= 60 ? brandedTitle : baseTitle;
 const hero = entry.data.heroImage;
 const published = entry.data.pubDate;
 const modified = entry.data.updatedDate ?? published;
+// Serviço relacionado ao tema do post, para o CTA final linkar à página comercial certa.
+const isGordura = slug.includes('gordura');
+const relatedService = isGordura
+	? { href: '/servicos/limpeza-de-caixa-de-gordura/', label: 'limpeza de caixa de gordura' }
+	: { href: '/servicos/limpeza-de-caixa-dagua/', label: "limpeza de caixa d'água" };
 
 if ([...entry.data.metaDescription].length > 160) {
 	throw new Error(`Meta description de ${slug} com ${[...entry.data.metaDescription].length} caracteres.`);
@@ -211,8 +216,9 @@ const breadcrumbSchema = {
 		<section class="cta" aria-labelledby="cta-heading">
 			<h2 id="cta-heading">Fale com a equipe</h2>
 			<p>
-				Precisa de higienização ou limpeza? Peça um orçamento gratuito pelo telefone ou pela
-				página de <a href="/contato/">contato</a>.
+				Precisa de higienização ou limpeza? Conheça o serviço de
+				<a href={relatedService.href}>{relatedService.label}</a> e peça um orçamento gratuito
+				pelo telefone ou pela página de <a href="/contato/">contato</a>.
 			</p>
 			<PhoneRegions variant="compact" />
 		</section>
