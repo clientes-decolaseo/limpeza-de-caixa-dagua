@@ -52,7 +52,13 @@ const serviceLinks = [
 		</section>
 	</div>
 
-	<p class="copyright">© {year} Universo Ambiental. Todos os direitos reservados.</p>
+	<div class="legal">
+		<p class="copyright">© {year} Universo Ambiental. Todos os direitos reservados.</p>
+		<p class="legal-links">
+			<a href="/privacidade/">Política de Privacidade</a>
+			<button type="button" class="link-button js-cookie-prefs">Preferências de cookies</button>
+		</p>
+	</div>
 </footer>
 
 <style>
@@ -112,13 +118,45 @@ const serviceLinks = [
 		text-decoration: underline;
 	}
 
-	.copyright {
-		margin: 0;
+	.legal {
 		padding: var(--space-4);
 		border-top: 1px solid var(--color-border);
+		text-align: center;
+	}
+
+	.copyright {
+		margin: 0;
 		color: var(--color-ink-soft);
 		font-size: 0.875rem;
-		text-align: center;
+	}
+
+	.legal-links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-2) var(--space-6);
+		margin: var(--space-2) 0 0;
+		font-size: 0.875rem;
+	}
+
+	.legal-links a,
+	.link-button {
+		color: var(--color-ink-soft);
+		text-decoration: none;
+	}
+
+	.link-button {
+		padding: 0;
+		background: none;
+		border: none;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.legal-links a:hover,
+	.link-button:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 
 	.contacts {
