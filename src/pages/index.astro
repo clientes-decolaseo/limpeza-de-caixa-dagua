@@ -27,7 +27,7 @@ const whatsappHref = saoPaulo
 const phoneHref = saoPaulo ? `tel:${saoPaulo.data.phone}` : '#';
 
 const faqs = (await getCollection('faqs')).filter((faq) =>
-	faq.data.appliesTo.includes('limpeza-de-caixa-dagua'),
+	faq.data.appliesTo.includes('home'),
 );
 
 const faqPageSchema = {
@@ -209,7 +209,7 @@ const tiposDireita = tiposCaixa.items.filter((item) => item.column === 'right');
 
 	<section class="section section-alt">
 		<div class="container">
-			<FaqSection slug="limpeza-de-caixa-dagua" />
+			<FaqSection slug="home" />
 		</div>
 	</section>
 
