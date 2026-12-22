@@ -1,0 +1,455 @@
+---
+import { getCollection } from 'astro:content';
+import PhoneRegions from '../components/PhoneRegions.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID } from '../utils/entity';
+
+const site = Astro.site ?? new URL('https://limpezadecaixasdagua.eco.br');
+const canonical = new URL('/preco-limpeza-caixa-dagua/', site).href;
+const title = "Preço da Limpeza de Caixa d'Água | Universo Ambiental";
+const description =
+	"Quanto custa limpar a caixa d'água: faixas de referência de mercado por capacidade, fatores que mudam o preço e orçamento gratuito em SP e região.";
+
+if ([...description].length > 160) {
+	throw new Error(`Meta description com ${[...description].length} caracteres (máximo 160).`);
+}
+
+const regions = await getCollection('regions');
+const saoPaulo = regions.find((region) => region.id === 'sao-paulo');
+const whatsappHref = saoPaulo
+	? `https://wa.me/${saoPaulo.data.whatsapp.replace('+', '')}`
+	: '#';
+const phoneHref = saoPaulo ? `tel:${saoPaulo.data.phone}` : '#';
+
+// Faixas de referência de mercado consultadas em 22/12/2026.
+// Não são a tabela da Universo Ambiental: o preço da empresa é fechado
+// no orçamento gratuito, conforme volume, acesso e tipo de reservatório.
+const faixas = [
+	{
+		tipo: "Caixa residencial de até 1.000 litros",
+		faixa: 'R$ 150 a R$ 300',
+		nota: 'Serviços com certificado ou laudo ficam no topo da faixa.',
+	},
+	{
+		tipo: 'Reservatório de 1.000 a 5.000 litros',
+		faixa: 'a partir de cerca de R$ 380',
+		nota: 'Sobe com o volume, o acesso e o estado da caixa.',
+	},
+	{
+		tipo: 'Cisterna ou reservatório de 5.000 a 20.000 litros',
+		faixa: 'a partir de cerca de R$ 650',
+		nota: 'Costuma exigir bomba para esvaziar e mais tempo de equipe.',
+	},
+	{
+		tipo: 'Prédios e edifícios comerciais',
+		faixa: 'R$ 800 a R$ 1.500 ou mais, por reservatório',
+		nota: 'Na maioria dos condomínios há mais de uma caixa; o orçamento deve dizer quantas estão incluídas.',
+	},
+];
+
+const faqs = [
+	{
+		question: "Quanto custa limpar uma caixa d'água residencial?",
+		answer:
+			"Nas referências de mercado consultadas em dezembro de 2026, uma caixa residencial de até 1.000 litros fica em geral entre R$ 150 e R$ 300, com serviços que incluem certificado no topo da faixa. É referência de mercado, não tabela da Universo Ambiental: o valor final é fechado no orçamento gratuito, conforme capacidade, acesso e estado do reservatório.",
+	},
+	{
+		question: "O preço da limpeza de caixa d'água é por litro?",
+		answer:
+			'Não costuma ser. As empresas cobram por faixa de volume, com valor fechado por serviço. Se alguém passar um preço por litro, peça o valor total fechado por escrito antes de aceitar.',
+	},
+	{
+		question: 'O certificado de higienização está incluído no preço?',
+		answer:
+			'Depende da empresa: alguns orçamentos incluem o certificado, outros cobram à parte. Na Universo Ambiental, o certificado de higienização é emitido ao final do serviço — confirme no orçamento o que está incluído antes de comparar propostas.',
+	},
+	{
+		question: "Quanto custa limpar a caixa d'água de um condomínio?",
+		answer:
+			'Em condomínio, o preço é por reservatório e sobe com o volume, o número de caixas e a dificuldade de acesso. Referências de mercado citam de cerca de R$ 800 a R$ 1.500 ou mais por reservatório em prédios e edifícios comerciais. O orçamento deve deixar claro quantas caixas estão incluídas e o horário de corte da água.',
+	},
+	{
+		question: 'O orçamento da Universo Ambiental é gratuito?',
+		answer:
+			"Sim, o orçamento é gratuito e sem compromisso. Para ficar preciso, informe a capacidade aproximada da caixa, o material, quantos reservatórios são e como é o acesso ao local, pelo telefone ou WhatsApp da sua região.",
+	},
+];
+
+const serviceSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'Service',
+	name: "Limpeza e higienização de caixa d'água",
+	description,
+	url: canonical,
+	provider: { '@id': ORGANIZATION_ID },
+	serviceType: "Limpeza de caixa d'água",
+};
+
+const faqPageSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faqs.map((faq) => ({
+		'@type': 'Question',
+		name: faq.question,
+		acceptedAnswer: {
+			'@type': 'Answer',
+			text: faq.answer,
+		},
+	})),
+};
+
+const breadcrumbSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{
+			'@type': 'ListItem',
+			position: 1,
+			name: 'Home',
+			item: new URL('/', site).href,
+		},
+		{
+			'@type': 'ListItem',
+			position: 2,
+			name: "Preço da limpeza de caixa d'água",
+			item: canonical,
+		},
+	],
+};
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
+		<script type="application/ld+json" set:html={JSON.stringify(faqPageSchema)} />
+		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+	</Fragment>
+
+	<article class="page">
+		<header class="intro">
+			<nav class="breadcrumb" aria-label="Trilha de navegação">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Preço da limpeza de caixa d'água</li>
+				</ol>
+			</nav>
+			<h1>Preço da Limpeza de Caixa d'Água: Quanto Custa?</h1>
+			<p>
+				Para uma caixa residencial de até 1.000 litros, as referências de mercado consultadas em
+				dezembro de 2026 ficam em geral entre <strong>R$ 150 e R$ 300</strong>. Reservatórios
+				maiores, cisternas e condomínios custam mais, porque o preço depende do volume, do acesso
+				e do estado da caixa. A tabela abaixo reúne essas referências com as fontes — elas servem
+				para você saber se um orçamento está em um patamar razoável, e não são a tabela da
+				Universo Ambiental: nosso orçamento é <strong>gratuito</strong> e fechado para o seu
+				imóvel.
+			</p>
+			<div class="hero-actions">
+				<a
+					class="btn btn-whatsapp"
+					href={whatsappHref}
+					rel="noopener"
+					target="_blank"
+					aria-label={`Pedir orçamento no WhatsApp ${saoPaulo?.data.whatsappDisplay ?? ''} (abre em nova aba)`}
+				>
+					Pedir orçamento no WhatsApp
+				</a>
+				<a
+					class="btn btn-phone"
+					href={phoneHref}
+					aria-label={`Ligar agora para ${saoPaulo?.data.phoneDisplay ?? ''}`}
+				>
+					Ligar {saoPaulo?.data.phoneDisplay}
+				</a>
+			</div>
+		</header>
+
+		<section class="block" aria-labelledby="faixas-heading">
+			<h2 id="faixas-heading">Faixas de preço de referência por capacidade</h2>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">Tipo de reservatório</th>
+							<th scope="col">Faixa de referência</th>
+							<th scope="col">Observação</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							faixas.map((item) => (
+								<tr>
+									<th scope="row">{item.tipo}</th>
+									<td>{item.faixa}</td>
+									<td>{item.nota}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+			<p class="sources">
+				Fontes consultadas em 22 de dezembro de 2026:
+				<a href="https://rdsolucoes.eco.br/blog/quanto-custa-limpeza-caixa-dagua/" rel="noopener" target="_blank">RD Soluções, guia de preços 2026</a>
+				(residencial até 1.000 litros, acima de 5.000 litros e prédios);
+				<a href="https://encanadorhidrotex.com.br/limpeza-de-reservatorio-e-caixa-dagua/" rel="noopener" target="_blank">Encanador Hidrotex, referência de mercado em SP</a>
+				(a partir de R$ 280 até 1.000 litros, R$ 380 de 1.000 a 5.000 litros e R$ 650 de 5.000 a
+				20.000 litros, com certificado);
+				<a href="https://www.triider.com.br:443/servicos-de-limpeza/limpeza-de-caixa-dagua" rel="noopener" target="_blank">Triider</a>
+				(preço médio estimado de R$ 130 a R$ 233 para o serviço residencial).
+			</p>
+			<p>
+				As plataformas de serviços divergem bastante entre si, e isso é normal: o
+				<a href="https://www.getninjas.com.br/reformas-e-reparos/encanador/sp/sao-paulo/orcamentos/1210953-prezados-gostaria-de-orcamento-para" rel="noopener" target="_blank">GetNinjas</a>
+				registra custos de R$ 80 a R$ 850 para limpeza de caixa d'água, com média estimada de
+				R$ 450, sem recorte por capacidade; já a
+				<a href="https://www.cronoshare.com.br/quanto-custa/limpar-caixa-dagua" rel="noopener" target="_blank">Cronoshare</a>
+				cita média de R$ 950 a R$ 1.350. Ou seja: número solto de internet não fecha orçamento —
+				o que define o valor é a sua caixa, como explicamos em
+				<a href="/blog/quanto-custa-limpeza-de-caixa-dagua/">o que define o preço da limpeza</a>.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="fatores-heading">
+			<h2 id="fatores-heading">O que faz o preço subir ou cair</h2>
+			<ul>
+				<li>
+					<strong>Capacidade e quantidade de caixas.</strong> Mais litros significam mais tempo de
+					esvaziamento, escovação e enxágue. Em condomínio, o orçamento deve dizer quantos
+					reservatórios estão incluídos.
+				</li>
+				<li>
+					<strong>Acesso ao reservatório.</strong> Laje alta, escada estreita, sótão ou casa de
+					máquinas apertada exigem mais planejamento de segurança (NR-33 e NR-35) e mais tempo de
+					equipe.
+				</li>
+				<li>
+					<strong>Estado da caixa.</strong> Lodo antigo, biofilme e sedimento acumulado dão mais
+					trabalho do que uma caixa higienizada em dia.
+				</li>
+				<li>
+					<strong>Cisterna e reservatório inferior.</strong> Costumam precisar de bomba para
+					esvaziar, o que acrescenta equipamento ao serviço.
+				</li>
+				<li>
+					<strong>Material da caixa.</strong> Fibra, alvenaria, inox e plástico pedem cuidado
+					diferente na escovação para não danificar a superfície.
+				</li>
+				<li>
+					<strong>Documento e horário.</strong> Certificado de higienização e atendimento em
+					horário de menor impacto para empresas e condomínios entram no planejamento do serviço.
+				</li>
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="incluso-heading">
+			<h2 id="incluso-heading">O que está incluído no serviço</h2>
+			<p>
+				Na <a href="/servicos/limpeza-de-caixa-dagua/">limpeza e higienização de caixa d'água</a> da
+				Universo Ambiental, o trabalho inclui esvaziamento do reservatório, remoção dos sedimentos
+				do fundo, lavagem das paredes internas, desinfecção com produto aprovado para água potável
+				na dosagem adequada, enxágue completo e reabastecimento. Ao final, emitimos o
+				<strong>certificado de higienização</strong>, documento usado por condomínios e empresas em
+				fiscalizações sanitárias. A periodicidade recomendada é de seis em seis meses.
+			</p>
+			<p>
+				Para condomínios, o planejamento inclui aviso prévio aos moradores e definição do horário
+				de corte da água — o guia
+				<a href="/blog/como-limpar-a-caixa-dagua-do-condominio/">como limpar a caixa d'água do condomínio</a>
+				detalha esse processo.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="orcamento-heading">
+			<h2 id="orcamento-heading">Como pedir o orçamento gratuito</h2>
+			<p>
+				Fale com a equipe da sua região pelo telefone ou WhatsApp e informe: capacidade aproximada
+				da caixa, material, quantos reservatórios são, como é o acesso e se a água já apresenta
+				cor, cheiro ou partículas. Com esses dados, o orçamento sai preciso — sem compromisso.
+				Atendemos São Paulo (capital e região), Campinas, Jundiaí, Sorocaba, Santos e Vale do
+				Paraíba e Litoral; veja também a página de <a href="/contato/">contato</a>.
+			</p>
+			<PhoneRegions variant="full" prominent />
+		</section>
+
+		<section class="block" aria-labelledby="faq-heading">
+			<h2 id="faq-heading">Perguntas frequentes sobre preço</h2>
+			{
+				faqs.map((faq) => (
+					<details>
+						<summary>{faq.question}</summary>
+						<p>{faq.answer}</p>
+					</details>
+				))
+			}
+		</section>
+	</article>
+</BaseLayout>
+
+<style>
+	.page {
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: var(--space-8) var(--space-4) var(--space-16);
+	}
+
+	.intro {
+		margin-bottom: var(--space-12);
+		max-width: 46rem;
+	}
+
+	.breadcrumb ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0 0 var(--space-6);
+		padding: 0;
+		list-style: none;
+		color: var(--color-ink-soft);
+		font-size: 0.9rem;
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '>';
+		margin-left: var(--space-2);
+		color: var(--color-border);
+	}
+
+	.breadcrumb a {
+		color: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.breadcrumb [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	h1,
+	h2 {
+		margin: 0 0 var(--space-4);
+		line-height: 1.2;
+		color: var(--color-ink);
+	}
+
+	h1 {
+		font-size: clamp(1.75rem, 4vw, 2.75rem);
+	}
+
+	h2 {
+		font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+	}
+
+	.intro p,
+	.block p,
+	.block li {
+		color: var(--color-ink-soft);
+		line-height: 1.65;
+	}
+
+	.block {
+		max-width: 46rem;
+		margin-bottom: var(--space-12);
+	}
+
+	.block ul {
+		margin: 0 0 var(--space-4);
+		padding-inline-start: var(--space-6);
+	}
+
+	.block li {
+		margin-bottom: var(--space-2);
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+		padding: var(--space-3) var(--space-6);
+		border-radius: var(--radius);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.btn-whatsapp {
+		background-color: var(--color-cta);
+		color: var(--color-bg);
+		box-shadow: inset 0 0 0 1px var(--color-cta-light);
+	}
+
+	.btn-whatsapp:hover {
+		background-color: var(--color-cta-dark);
+	}
+
+	.btn-phone {
+		background-color: var(--color-call);
+		color: var(--color-bg);
+	}
+
+	.btn-phone:hover {
+		background-color: var(--color-call-dark);
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+		margin-bottom: var(--space-4);
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.95rem;
+	}
+
+	th,
+	td {
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--color-border);
+		text-align: left;
+		vertical-align: top;
+		color: var(--color-ink-soft);
+		line-height: 1.5;
+	}
+
+	thead th {
+		background-color: var(--color-primary-light);
+		color: var(--color-ink);
+	}
+
+	tbody th {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	.sources {
+		font-size: 0.9rem;
+	}
+
+	details {
+		border-bottom: 1px solid var(--color-border);
+		padding: var(--space-4) 0;
+	}
+
+	summary {
+		cursor: pointer;
+		font-weight: 700;
+		color: var(--color-ink);
+	}
+
+	details p {
+		margin: var(--space-3) 0 0;
+		color: var(--color-ink-soft);
+		line-height: 1.6;
+	}
+</style>

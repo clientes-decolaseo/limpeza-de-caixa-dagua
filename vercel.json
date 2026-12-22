@@ -47,7 +47,7 @@
     },
     {
       "source": "/d/limpeza-de-caixa-dagua-em-sao-paulo/",
-      "destination": "/servicos/limpeza-de-caixa-dagua/",
+      "destination": "/servicos/limpeza-de-caixa-dagua/#regioes-heading",
       "permanent": true
     },
     {
@@ -2777,7 +2777,7 @@
     },
     {
       "source": "/d/limpeza-de-caixa-dagua-preco/",
-      "destination": "/servicos/limpeza-de-caixa-dagua/",
+      "destination": "/preco-limpeza-caixa-dagua/",
       "permanent": true
     },
     {
@@ -3583,6 +3583,31 @@
     {
       "source": "/d/hidrojateamento-em-cubatao/",
       "destination": "/servicos/hidrojateamento/",
+      "permanent": true
+    },
+    {
+      "source": "/d/preco-limpeza-caixa-dagua/",
+      "destination": "/preco-limpeza-caixa-dagua/",
+      "permanent": true
+    },
+    {
+      "source": "/d/blog/qual-o-valor-da-limpeza-de-uma-caixa-dagua/",
+      "destination": "/preco-limpeza-caixa-dagua/",
+      "permanent": true
+    },
+    {
+      "source": "/d/limpeza-de-caixa-dagua-de-condominio/",
+      "destination": "/servicos/limpeza-de-caixa-dagua/",
+      "permanent": true
+    },
+    {
+      "source": "/d/limpeza-de-caixa-dagua-em-campinas/",
+      "destination": "/servicos/limpeza-de-caixa-dagua/#regioes-heading",
+      "permanent": true
+    },
+    {
+      "source": "/d/limpeza-de-caixa-dagua-em-santos/",
+      "destination": "/servicos/limpeza-de-caixa-dagua/#regioes-heading",
       "permanent": true
     }
   ],
