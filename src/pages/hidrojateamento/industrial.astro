@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { getCollection, getEntry, render } from 'astro:content';
 import PhoneRegions from '../../components/PhoneRegions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID, buildAreaServed } from '../../utils/entity';
 
 const entry = await getEntry('industrial', 'hidrojateamento-industrial');
 
@@ -33,15 +34,8 @@ const serviceSchema = {
 	description: entry.data.metaDescription,
 	url: canonical,
 	image: new URL(hero.src, site).href,
-	provider: {
-		'@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
-		name: 'Universo Ambiental',
-		url: site.href,
-	},
-	areaServed: citiesServed.map((name) => ({
-		'@type': 'City',
-		name,
-	})),
+	provider: { '@id': ORGANIZATION_ID },
+	areaServed: buildAreaServed(citiesServed),
 };
 
 const breadcrumbSchema = {

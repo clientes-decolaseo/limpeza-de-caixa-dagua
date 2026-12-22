@@ -42,7 +42,7 @@ const itemListSchema = {
 		'@type': 'ListItem',
 		position: index + 1,
 		name: service.data.title,
-		url: new URL(`/servicos/${service.data.slug}`, site).href,
+		url: new URL(`/servicos/${service.data.slug}/`, site).href,
 		description: service.data.shortDescription,
 	})),
 };
@@ -65,8 +65,9 @@ const itemListSchema = {
 			<h1 id="servicos-heading">Nossos Serviços</h1>
 			<p>
 				A Universo Ambiental reúne higienização de reservatórios e serviços de limpeza complementar
-				para residências, condomínios e empresas na Grande São Paulo. Abra cada serviço para ver o
-				processo, as recomendações de manutenção e como solicitar um orçamento.
+				para residências, condomínios e empresas em São Paulo e nas regiões de Campinas, Jundiaí,
+				Sorocaba, Santos e Vale do Paraíba e Litoral. Abra cada serviço para ver o processo, as
+				recomendações de manutenção e como solicitar um orçamento.
 			</p>
 		</header>
 

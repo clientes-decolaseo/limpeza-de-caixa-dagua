@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const site = Astro.site ?? new URL('https://limpezadecaixasdagua.eco.br');
+const canonical = new URL('/404/', site).href;
+const title = 'Página não encontrada | Universo Ambiental';
+const description =
+	'A página que você procura não existe ou foi movida. Veja os serviços de limpeza e higienização da Universo Ambiental ou fale com a nossa equipe.';
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} noindex>
+	<section class="not-found" aria-labelledby="not-found-heading">
+		<p class="code" aria-hidden="true">404</p>
+		<h1 id="not-found-heading">Página não encontrada</h1>
+		<p>
+			O endereço acessado não existe ou foi movido. Você pode voltar para a página inicial, conhecer
+			nossos serviços ou falar direto com a equipe pelo WhatsApp.
+		</p>
+		<nav aria-label="Links úteis">
+			<ul class="links">
+				<li><a href="/">Página inicial</a></li>
+				<li><a href="/servicos/">Nossos serviços</a></li>
+				<li><a href="/servicos/limpeza-de-caixa-dagua/">Limpeza de caixa d'água</a></li>
+				<li><a href="/sobre/">Sobre a Universo Ambiental</a></li>
+				<li><a href="/blog/">Blog</a></li>
+				<li><a href="/contato/">Contato</a></li>
+			</ul>
+		</nav>
+		<p class="actions">
+			<a
+				class="btn btn-whatsapp"
+				href="https://wa.me/5508001117272"
+				rel="noopener"
+				target="_blank"
+				aria-label="Falar no WhatsApp 0800 111 7272 (abre em nova aba)"
+			>
+				WhatsApp 0800 111 7272
+			</a>
+			<a class="btn btn-phone" href="tel:+551132110000">Ligar (11) 3211-0000</a>
+		</p>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: var(--space-12) var(--space-4) var(--space-16);
+		text-align: center;
+	}
+
+	.code {
+		margin: 0;
+		font-family: var(--font-heading);
+		font-size: clamp(3rem, 10vw, 5rem);
+		font-weight: 700;
+		line-height: 1;
+		color: var(--color-primary);
+	}
+
+	h1 {
+		margin: var(--space-4) 0;
+		font-size: clamp(1.75rem, 4vw, 2.5rem);
+		line-height: 1.2;
+		color: var(--color-ink);
+	}
+
+	.not-found > p {
+		color: var(--color-ink-soft);
+		line-height: 1.65;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-2) var(--space-6);
+		margin: var(--space-8) 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.links a {
+		color: var(--color-primary-dark);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.links a:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-4);
+	}
+
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: var(--space-3) var(--space-6);
+		border-radius: var(--radius);
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.btn-whatsapp {
+		background-color: var(--color-cta);
+		color: var(--color-bg);
+	}
+
+	.btn-whatsapp:hover {
+		background-color: var(--color-cta-dark);
+	}
+
+	.btn-phone {
+		background-color: var(--color-call);
+		color: var(--color-bg);
+	}
+
+	.btn-phone:hover {
+		background-color: var(--color-call-dark);
+	}
+
+	@media (min-width: 64rem) {
+		.not-found {
+			padding: var(--space-16) var(--space-8) var(--space-24);
+		}
+	}
+</style>
