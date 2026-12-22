@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import PhoneRegions from '../../components/PhoneRegions.astro';
 import PostCard from '../../components/PostCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID } from '../../utils/entity';
 import { toBlogSlug } from '../../utils/blog';
 
 export async function getStaticPaths() {
@@ -82,16 +83,8 @@ const articleSchema = {
 	datePublished: published.toISOString(),
 	dateModified: modified.toISOString(),
 	image: ogImage,
-	author: {
-		'@type': 'Organization',
-		name: 'Universo Ambiental',
-		url: site.href,
-	},
-	publisher: {
-		'@type': 'Organization',
-		name: 'Universo Ambiental',
-		url: site.href,
-	},
+	author: { '@id': ORGANIZATION_ID },
+	publisher: { '@id': ORGANIZATION_ID },
 	mainEntityOfPage: {
 		'@type': 'WebPage',
 		'@id': canonical,

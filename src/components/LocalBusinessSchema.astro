@@ -1,36 +1,69 @@
 ---
 import { getCollection } from 'astro:content';
 import logo from '../assets/logo.png';
+import { ORGANIZATION_ID, WEBSITE_ID, buildAreaServed } from '../utils/entity';
 
-const HOME_DESCRIPTION =
+const DESCRIPTION =
 	"Limpeza e higienização de caixa d'água em São Paulo e região. Atendimento residencial, comercial e industrial, com certificado sanitário.";
 
 const site = Astro.site ?? new URL('https://limpezadecaixasdagua.eco.br');
 const regions = await getCollection('regions');
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 const principal = regions.find((region) => region.id === 'sao-paulo');
-
-const citiesServed = [
-	...new Set(regions.flatMap((region) => region.data.citiesServed)),
-];
 
 const schema = {
 	'@context': 'https://schema.org',
-	'@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
-	name: 'Universo Ambiental',
-	description: HOME_DESCRIPTION,
-	url: site.href,
-	telephone: principal?.data.phone,
-	priceRange: '$$',
-	image: new URL(logo.src, site).href,
-	areaServed: citiesServed.map((name) => ({
-		'@type': 'City',
-		name,
-	})),
-	// Campos a incluir quando o cliente fornecer os dados:
-	// address: { '@type': 'PostalAddress', streetAddress, addressLocality, addressRegion, postalCode, addressCountry: 'BR' }
-	// taxID: 'CNPJ'
-	// geo: { '@type': 'GeoCoordinates', latitude, longitude }
-	// aggregateRating: { '@type': 'AggregateRating', ratingValue, reviewCount }
+	'@graph': [
+		{
+			'@type': ['Organization', 'LocalBusiness', 'HomeAndConstructionBusiness'],
+			'@id': ORGANIZATION_ID,
+			name: 'Universo Ambiental',
+			description: DESCRIPTION,
+			url: site.href,
+			logo: {
+				'@type': 'ImageObject',
+				url: new URL(logo.src, site).href,
+			},
+			image: new URL('/og-default.jpg', site).href,
+			telephone: principal?.data.phone,
+			priceRange: '$$',
+			mainEntityOfPage: new URL('/sobre/', site).href,
+			areaServed: buildAreaServed(regions.flatMap((region) => region.data.citiesServed)),
+			contactPoint: regions.map((region) => ({
+				'@type': 'ContactPoint',
+				telephone: region.data.phone,
+				contactType: 'customer service',
+				description: region.data.name,
+				availableLanguage: 'pt-BR',
+				url: new URL('/contato/', site).href,
+			})),
+			hasOfferCatalog: {
+				'@type': 'OfferCatalog',
+				name: 'Serviços da Universo Ambiental',
+				itemListElement: services.map((service) => ({
+					'@type': 'Offer',
+					itemOffered: {
+						'@type': 'Service',
+						name: service.data.title,
+						url: new URL(`/servicos/${service.data.slug}/`, site).href,
+					},
+				})),
+			},
+			// Campos a incluir quando o cliente fornecer os dados:
+			// address: { '@type': 'PostalAddress', streetAddress, addressLocality, addressRegion, postalCode, addressCountry: 'BR' }
+			// taxID: 'CNPJ'
+			// geo: { '@type': 'GeoCoordinates', latitude, longitude }
+			// openingHoursSpecification, sameAs (redes/GBP), aggregateRating
+		},
+		{
+			'@type': 'WebSite',
+			'@id': WEBSITE_ID,
+			name: 'Universo Ambiental',
+			url: site.href,
+			inLanguage: 'pt-BR',
+			publisher: { '@id': ORGANIZATION_ID },
+		},
+	],
 };
 ---
 

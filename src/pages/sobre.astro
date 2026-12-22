@@ -1,0 +1,231 @@
+---
+import { getCollection } from 'astro:content';
+import PhoneRegions from '../components/PhoneRegions.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID } from '../utils/entity';
+
+const site = Astro.site ?? new URL('https://limpezadecaixasdagua.eco.br');
+const canonical = new URL('/sobre/', site).href;
+const title = 'Sobre a Universo Ambiental | Limpeza de Caixa d\'Água';
+const description =
+	'Conheça a Universo Ambiental: higienização de caixas d\'água e reservatórios com certificado, serviços complementares e regiões atendidas em São Paulo.';
+
+if ([...description].length > 160) {
+	throw new Error(`Meta description com ${[...description].length} caracteres (máximo 160).`);
+}
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const regions = await getCollection('regions');
+
+// As zonas da capital não são cidades: na lista elas viram uma observação.
+function formatCities(cities: string[]) {
+	const zones = cities.filter((city) => city.startsWith('Zona '));
+	const rest = cities.filter((city) => !city.startsWith('Zona '));
+	const zoneText =
+		zones.length > 0
+			? ` (incluindo as ${zones.map((zone) => zone.toLowerCase()).join(', ')} da capital)`
+			: '';
+	return `${rest.join(', ')}${zoneText}`;
+}
+
+const aboutSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'AboutPage',
+	name: title,
+	url: canonical,
+	inLanguage: 'pt-BR',
+	mainEntity: { '@id': ORGANIZATION_ID },
+};
+
+const breadcrumbSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{
+			'@type': 'ListItem',
+			position: 1,
+			name: 'Home',
+			item: new URL('/', site).href,
+		},
+		{
+			'@type': 'ListItem',
+			position: 2,
+			name: 'Sobre',
+			item: canonical,
+		},
+	],
+};
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(aboutSchema)} />
+		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+	</Fragment>
+
+	<article class="page">
+		<header class="intro">
+			<nav class="breadcrumb" aria-label="Trilha de navegação">
+				<ol>
+					<li><a href="/">Home</a></li>
+					<li aria-current="page">Sobre</li>
+				</ol>
+			</nav>
+			<h1>Sobre a Universo Ambiental</h1>
+			<p>
+				A Universo Ambiental é uma empresa de limpeza e higienização de caixas d'água e
+				reservatórios. Atendemos residências, condomínios e empresas — incluindo o segmento
+				industrial — com higienização segura, produtos adequados para água potável e certificado
+				ao final do serviço.
+			</p>
+		</header>
+
+		<section class="block" aria-labelledby="servicos-heading">
+			<h2 id="servicos-heading">O que fazemos</h2>
+			<p>
+				Nosso serviço principal é a <a href="/servicos/limpeza-de-caixa-dagua/"
+					>limpeza e higienização de caixa d'água</a
+				>, com a periodicidade recomendada de seis em seis meses. Ao concluir a higienização,
+				emitimos o certificado do serviço, documento usado por condomínios e empresas em
+				fiscalizações sanitárias. A equipe segue procedimentos de segurança para trabalho em espaço
+				confinado (NR-33) e em altura (NR-35), com equipamentos adequados a cada tipo de
+				reservatório.
+			</p>
+			<p>Também realizamos serviços complementares de limpeza:</p>
+			<ul>
+				{
+					services.map((service) => (
+						<li>
+							<a href={`/servicos/${service.data.slug}/`}>{service.data.title}</a> — {
+								service.data.shortDescription
+							}
+						</li>
+					))
+				}
+				<li>
+					<a href="/hidrojateamento/industrial/">Hidrojateamento industrial</a> — limpeza com jato
+					de água de alta pressão para o segmento industrial.
+				</li>
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="regioes-heading">
+			<h2 id="regioes-heading">Onde atendemos</h2>
+			<p>
+				Atendemos São Paulo (capital, incluindo as zonas Norte, Sul, Leste e Oeste) e cidades das
+				regiões de Campinas, Jundiaí, Sorocaba, Santos e Vale do Paraíba e Litoral:
+			</p>
+			<ul>
+				{
+					regions.map((region) => (
+						<li>
+							<strong>{region.data.name}:</strong> {formatCities(region.data.citiesServed)}.
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="orcamento-heading">
+			<h2 id="orcamento-heading">Orçamento e contato</h2>
+			<p>
+				O orçamento de higienização e limpeza é gratuito e sem compromisso. Fale com a equipe da
+				sua região pelo telefone ou WhatsApp abaixo, ou veja todos os canais na página de
+				<a href="/contato/">contato</a>. No nosso <a href="/blog/">blog</a>, publicamos orientações
+				sobre prazos, normas e cuidados com a caixa d'água e a caixa de gordura.
+			</p>
+			<PhoneRegions variant="full" prominent />
+		</section>
+	</article>
+</BaseLayout>
+
+<style>
+	.page {
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: var(--space-8) var(--space-4) var(--space-16);
+	}
+
+	.intro {
+		margin-bottom: var(--space-12);
+		max-width: 46rem;
+	}
+
+	.breadcrumb ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		margin: 0 0 var(--space-6);
+		padding: 0;
+		list-style: none;
+		color: var(--color-ink-soft);
+		font-size: 0.9rem;
+	}
+
+	.breadcrumb li:not(:last-child)::after {
+		content: '>';
+		margin-left: var(--space-2);
+		color: var(--color-border);
+	}
+
+	.breadcrumb a {
+		color: var(--color-primary-dark);
+		text-decoration: none;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.breadcrumb [aria-current='page'] {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+
+	h1,
+	h2 {
+		margin: 0 0 var(--space-4);
+		line-height: 1.2;
+		color: var(--color-ink);
+	}
+
+	h1 {
+		font-size: clamp(1.75rem, 4vw, 2.75rem);
+	}
+
+	h2 {
+		font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+	}
+
+	.intro p,
+	.block p,
+	.block li {
+		color: var(--color-ink-soft);
+		line-height: 1.65;
+	}
+
+	.block {
+		max-width: 46rem;
+		margin-bottom: var(--space-12);
+	}
+
+	.block ul {
+		margin: 0 0 var(--space-4);
+		padding-inline-start: var(--space-6);
+	}
+
+	.block li {
+		margin-bottom: var(--space-2);
+	}
+
+	.block a {
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	@media (min-width: 64rem) {
+		.page {
+			padding: var(--space-12) var(--space-8) var(--space-24);
+		}
+	}
+</style>

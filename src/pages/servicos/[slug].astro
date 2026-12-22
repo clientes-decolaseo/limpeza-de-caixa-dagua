@@ -4,6 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import FaqSection from '../../components/FaqSection.astro';
 import PhoneRegions from '../../components/PhoneRegions.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID, buildAreaServed } from '../../utils/entity';
 
 export async function getStaticPaths() {
 	const services = await getCollection('services');
@@ -44,17 +45,10 @@ const serviceSchema = {
 	description: entry.data.metaDescription,
 	url: canonical,
 	image: new URL(hero.src, site).href,
-	provider: {
-		'@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
-		name: 'Universo Ambiental',
-		url: site.href,
-	},
+	provider: { '@id': ORGANIZATION_ID },
 	areaServed: showServiceAreas
-		? [...new Set(regions.flatMap((region) => region.data.citiesServed))].map((name) => ({
-				'@type': 'City',
-				name,
-			}))
-		: 'São Paulo',
+		? buildAreaServed(regions.flatMap((region) => region.data.citiesServed))
+		: { '@type': 'City', name: 'São Paulo' },
 	serviceType: entry.data.title,
 };
 
