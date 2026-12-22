@@ -1,0 +1,228 @@
+---
+/**
+ * Medição/LGPD (PR1): banner de consentimento + loader do GTM.
+ *
+ * - O container do GTM só carrega se PUBLIC_GTM_ID estiver definido E
+ *   houver consentimento aceito (nesta visita ou salvo de visita anterior).
+ * - Sem PUBLIC_GTM_ID, nenhum script de medição carrega e o banner continua
+ *   funcionando (a escolha fica salva para quando a medição for ativada):
+ *   medição inativa, não quebrada.
+ * - Consent Mode v2 com defaults negados definidos antes de qualquer
+ *   carregamento do container; ao aceitar, consent update concede
+ *   analytics e ads (padrão da casa); ao recusar/revogar, volta a negar.
+ * - Cliques em WhatsApp/telefone são registrados no dataLayer (fila local);
+ *   nada sai do navegador enquanto o GTM não carregar após o aceite.
+ */
+const gtmId = import.meta.env.PUBLIC_GTM_ID ?? '';
+---
+
+<div
+	id="consent-banner"
+	class="consent"
+	role="dialog"
+	aria-label="Preferências de cookies"
+	hidden
+>
+	<p>
+		Usamos cookies de medição (Google Analytics, via Google Tag Manager) para entender como o
+		site é usado. Eles só são ativados se você aceitar. Saiba mais na
+		<a href="/privacidade/">Política de Privacidade</a>.
+	</p>
+	<div class="consent-actions">
+		<button type="button" id="consent-refuse" class="btn btn-ghost">Recusar</button>
+		<button type="button" id="consent-accept" class="btn btn-accept">Aceitar</button>
+	</div>
+</div>
+
+<script is:inline define:vars={{ gtmId }}>
+	(function () {
+		var KEY = 'universo-ambiental-consent';
+		window.dataLayer = window.dataLayer || [];
+		function gtag() {
+			window.dataLayer.push(arguments);
+		}
+
+		// Consent Mode v2: tudo negado até o aceite explícito.
+		gtag('consent', 'default', {
+			ad_storage: 'denied',
+			analytics_storage: 'denied',
+			ad_user_data: 'denied',
+			ad_personalization: 'denied',
+			functionality_storage: 'granted',
+			security_storage: 'granted',
+			wait_for_update: 500,
+		});
+
+		var choice = null;
+		try {
+			choice = window.localStorage.getItem(KEY);
+		} catch (e) {}
+		var banner = document.getElementById('consent-banner');
+		var loaded = false;
+
+		function loadGtm() {
+			if (loaded || !gtmId) return;
+			loaded = true;
+			window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+			var s = document.createElement('script');
+			s.async = true;
+			s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+			document.head.appendChild(s);
+		}
+
+		function grant() {
+			window.__consentChoice = 'granted';
+			gtag('consent', 'update', {
+				ad_storage: 'granted',
+				analytics_storage: 'granted',
+				ad_user_data: 'granted',
+				ad_personalization: 'granted',
+			});
+			loadGtm();
+		}
+
+		function deny() {
+			window.__consentChoice = 'denied';
+			// Se o GTM já carregou nesta página (troca de escolha), revoga no Consent Mode.
+			if (loaded) {
+				gtag('consent', 'update', {
+					ad_storage: 'denied',
+					analytics_storage: 'denied',
+					ad_user_data: 'denied',
+					ad_personalization: 'denied',
+				});
+			}
+		}
+
+		function save(value) {
+			choice = value;
+			try {
+				window.localStorage.setItem(KEY, value);
+			} catch (e) {}
+			if (banner) banner.hidden = true;
+			if (value === 'granted') grant();
+			else deny();
+		}
+
+		if (choice === 'granted') grant();
+		else if (choice === 'denied') deny();
+		else if (banner) banner.hidden = false;
+
+		var accept = document.getElementById('consent-accept');
+		var refuse = document.getElementById('consent-refuse');
+		if (accept) accept.addEventListener('click', function () { save('granted'); });
+		if (refuse) refuse.addEventListener('click', function () { save('denied'); });
+
+		// "Preferências de cookies" (rodapé e página de privacidade): reabre o banner.
+		document.querySelectorAll('.js-cookie-prefs').forEach(function (el) {
+			el.addEventListener('click', function () {
+				if (banner) {
+					banner.hidden = false;
+					var first = document.getElementById('consent-refuse');
+					if (first) first.focus();
+				}
+			});
+		});
+
+		// Eventos de clique: push na fila do dataLayer mesmo se o GTM ainda
+		// não carregou. Sem aceite, o container nunca carrega e nada é enviado.
+		document.addEventListener('click', function (e) {
+			var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+			if (!a) return;
+			var href = a.getAttribute('href') || '';
+			var location = a.closest('footer')
+				? 'rodape'
+				: a.closest('header')
+					? 'cabecalho'
+					: 'conteudo';
+			if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) {
+				window.dataLayer.push({
+					event: 'whatsapp_click',
+					link_url: href,
+					link_location: location,
+					page_path: window.location.pathname,
+				});
+			} else if (href.indexOf('tel:') === 0) {
+				window.dataLayer.push({
+					event: 'phone_click',
+					link_url: href,
+					link_location: location,
+					page_path: window.location.pathname,
+				});
+			}
+		});
+	})();
+</script>
+
+<style>
+	.consent {
+		position: fixed;
+		inset-inline: var(--space-4);
+		bottom: var(--space-4);
+		z-index: 90;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		max-width: 56rem;
+		margin-inline: auto;
+		padding: var(--space-4) var(--space-6);
+		background-color: var(--color-bg);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		box-shadow: 0 0.75rem 2rem rgb(20 35 43 / 0.18);
+	}
+
+	.consent[hidden] {
+		display: none;
+	}
+
+	.consent p {
+		flex: 1 1 20rem;
+		margin: 0;
+		color: var(--color-ink-soft);
+		font-size: 0.9375rem;
+		line-height: 1.55;
+	}
+
+	.consent a {
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	.consent-actions {
+		display: flex;
+		gap: var(--space-3);
+		margin-inline-start: auto;
+	}
+
+	.btn {
+		padding: var(--space-2) var(--space-6);
+		border-radius: var(--radius);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.btn-accept {
+		background-color: var(--color-primary);
+		border: 1px solid var(--color-primary);
+		color: var(--color-bg);
+	}
+
+	.btn-accept:hover {
+		background-color: var(--color-primary-dark);
+		border-color: var(--color-primary-dark);
+	}
+
+	.btn-ghost {
+		background-color: transparent;
+		border: 1px solid var(--color-border);
+		color: var(--color-ink);
+	}
+
+	.btn-ghost:hover {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+	}
+</style>

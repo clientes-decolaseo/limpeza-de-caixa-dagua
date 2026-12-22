@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const site = Astro.site ?? new URL('https://limpezadecaixasdagua.eco.br');
+const canonical = new URL('/privacidade/', site).href;
+const title = 'Política de Privacidade | Universo Ambiental';
+const description =
+	'Como a Universo Ambiental trata dados pessoais neste site: medição com consentimento, contato, seus direitos na LGPD e como revogar o consentimento.';
+
+if ([...description].length > 160) {
+	throw new Error(`Meta description com ${[...description].length} caracteres (máximo 160).`);
+}
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+	<article class="page">
+		<header class="intro">
+			<h1>Política de Privacidade</h1>
+			<p>
+				Esta política explica, em linguagem simples, quais dados pessoais são tratados quando
+				você usa o site limpezadecaixasdagua.eco.br, para quê, e como exercer os seus direitos
+				previstos na Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
+			</p>
+		</header>
+
+		<section class="block" aria-labelledby="controlador-heading">
+			<h2 id="controlador-heading">Quem trata os seus dados</h2>
+			<p>
+				O controlador dos dados tratados neste site é a <strong>Universo Ambiental</strong>,
+				empresa de higienização de caixas d'água e reservatórios. Para falar sobre privacidade e
+				proteção de dados, use os canais de atendimento já publicados neste site: telefone
+				<a href="tel:+551132110000">(11) 3211-0000</a>, WhatsApp
+				<a href="https://wa.me/5508001117272">0800 111 7272</a> ou a página de
+				<a href="/contato/">contato</a>, que lista os telefones e WhatsApp de cada região
+				atendida.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="dados-heading">
+			<h2 id="dados-heading">Quais dados são tratados</h2>
+			<ul>
+				<li>
+					<strong>Dados de navegação e medição:</strong> páginas visitadas, cliques em botões de
+					WhatsApp e telefone, tipo de dispositivo e navegador, origem do acesso e
+					identificadores de cookies. Esses dados só são coletados se você aceitar os cookies de
+					medição no banner exibido neste site.
+				</li>
+				<li>
+					<strong>Dados de contato:</strong> quando você chama a Universo Ambiental pelo WhatsApp
+					ou telefone, tratamos as informações que você mesmo envia (como nome, telefone, endereço
+					do serviço e detalhes do pedido) para responder, preparar o orçamento e executar o
+					serviço contratado.
+				</li>
+			</ul>
+			<p>
+				Este site não tem formulário de cadastro nem área de login, e não pede dados sensíveis
+				(como dados de saúde, biometria ou documentos) para navegação ou orçamento.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="finalidades-heading">
+			<h2 id="finalidades-heading">Para que usamos e com qual base legal</h2>
+			<ul>
+				<li>
+					<strong>Medir e melhorar o site</strong> (entender quais páginas e serviços são mais
+					procurados): base legal do <em>consentimento</em> (art. 7º, I, da LGPD), colhido no
+					banner de cookies. Sem o seu aceite, a medição não é ativada.
+				</li>
+				<li>
+					<strong>Responder contatos, preparar orçamentos e prestar o serviço:</strong> bases
+					legais de <em>procedimentos preliminares e execução de contrato</em> (art. 7º, V) e,
+					quando aplicável, <em>cumprimento de obrigação legal ou regulatória</em> (art. 7º, II),
+					como a emissão de documentos do serviço prestado.
+				</li>
+				<li>
+					<strong>Segurança e funcionamento do site:</strong> base legal do
+					<em>legítimo interesse</em> (art. 7º, IX), limitada ao necessário para manter o site no
+					ar e prevenir abusos.
+				</li>
+			</ul>
+		</section>
+
+		<section class="block" aria-labelledby="cookies-heading">
+			<h2 id="cookies-heading">Cookies e medição</h2>
+			<p>
+				Usamos o Google Tag Manager para carregar a medição do Google Analytics, e isso só
+				acontece depois que você clica em “Aceitar” no banner de cookies. Se você clicar em
+				“Recusar”, nenhum cookie de medição é ativado e o site funciona normalmente. A sua
+				escolha fica salva no seu navegador para não perguntarmos a cada visita.
+			</p>
+			<p>
+				Você pode mudar de ideia a qualquer momento:
+				<button type="button" class="link-button js-cookie-prefs">
+					reabrir as preferências de cookies
+				</button>
+				e aceitar ou recusar novamente. Também é possível apagar os cookies nas configurações do
+				seu navegador; nesse caso, o banner volta a aparecer na próxima visita.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="compartilhamento-heading">
+			<h2 id="compartilhamento-heading">Com quem compartilhamos</h2>
+			<p>
+				Os dados de medição, quando você consente, são processados pelo Google (Google Analytics
+				e Google Tag Manager), que atua como operador e pode armazenar esses dados em servidores
+				fora do Brasil, conforme as políticas de privacidade do próprio Google. Dados de contato
+				e do serviço são usados internamente pela Universo Ambiental e só são compartilhados
+				quando necessário para prestar o serviço ou cumprir obrigação legal. Não vendemos dados
+				pessoais.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="retencao-heading">
+			<h2 id="retencao-heading">Por quanto tempo guardamos</h2>
+			<p>
+				Dados de medição seguem os prazos de retenção configurados no Google Analytics. Dados de
+				contato e de serviços prestados são mantidos pelo tempo necessário para atender você,
+				cumprir obrigações legais e regulatórias e resguardar direitos, e depois são eliminados
+				ou anonimizados.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="direitos-heading">
+			<h2 id="direitos-heading">Seus direitos</h2>
+			<p>A LGPD garante a você, entre outros, os direitos de:</p>
+			<ul>
+				<li>confirmar se tratamos dados seus e acessar esses dados;</li>
+				<li>corrigir dados incompletos, inexatos ou desatualizados;</li>
+				<li>pedir a eliminação de dados tratados com o seu consentimento;</li>
+				<li>revogar o consentimento a qualquer momento (inclusive o de cookies, como acima);</li>
+				<li>pedir informações sobre com quem compartilhamos os seus dados;</li>
+				<li>apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</li>
+			</ul>
+			<p>
+				Para exercer qualquer um desses direitos, fale com a Universo Ambiental pelos canais
+				indicados no início desta política. Podemos pedir informações para confirmar a sua
+				identidade antes de atender ao pedido, para proteger os seus próprios dados.
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="alteracoes-heading">
+			<h2 id="alteracoes-heading">Alterações desta política</h2>
+			<p>
+				Esta política pode ser atualizada para refletir mudanças no site ou na legislação. A
+				versão vigente é sempre a publicada nesta página.
+			</p>
+		</section>
+	</article>
+</BaseLayout>
+
+<style>
+	.page {
+		max-width: 72rem;
+		margin: 0 auto;
+		padding: var(--space-8) var(--space-4) var(--space-16);
+	}
+
+	.intro {
+		margin-bottom: var(--space-12);
+		max-width: 46rem;
+	}
+
+	h1,
+	h2 {
+		margin: 0 0 var(--space-4);
+		line-height: 1.2;
+		color: var(--color-ink);
+	}
+
+	h1 {
+		font-size: clamp(1.75rem, 4vw, 2.75rem);
+	}
+
+	h2 {
+		font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+	}
+
+	.intro p,
+	.block p,
+	.block li {
+		color: var(--color-ink-soft);
+		line-height: 1.65;
+	}
+
+	.block {
+		max-width: 46rem;
+		margin-bottom: var(--space-8);
+	}
+
+	.block ul {
+		margin: 0 0 var(--space-4);
+		padding-inline-start: var(--space-6);
+	}
+
+	.block li {
+		margin-bottom: var(--space-2);
+	}
+
+	.block a {
+		color: var(--color-primary);
+		font-weight: 600;
+	}
+
+	.link-button {
+		padding: 0;
+		background: none;
+		border: none;
+		font: inherit;
+		font-weight: 600;
+		color: var(--color-primary);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	@media (min-width: 64rem) {
+		.page {
+			padding: var(--space-12) var(--space-8) var(--space-24);
+		}
+	}
+</style>
